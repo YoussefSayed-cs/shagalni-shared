@@ -3,7 +3,7 @@
 namespace Shagalni\Shared\Listeners;
 
 use Shagalni\Shared\Events\ApplicationSubmitted;
-use Shagalni\Shared\Notifications\NewApplicationReceived;
+use Shagalni\Shared\Notifications\NewApplicationSubmitted;
 
 class NotifyCompanyOwnerOfNewApplication
 {
@@ -12,7 +12,7 @@ class NotifyCompanyOwnerOfNewApplication
         $owner = $event->application->company?->owner;
 
         if ($owner !== null) {
-            $owner->notify(NewApplicationReceived::forApplication($event->application));
+            $owner->notify(NewApplicationSubmitted::forApplication($event->application));
         }
     }
 }

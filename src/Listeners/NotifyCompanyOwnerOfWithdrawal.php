@@ -3,7 +3,7 @@
 namespace Shagalni\Shared\Listeners;
 
 use Shagalni\Shared\Events\ApplicationWithdrawn;
-use Shagalni\Shared\Notifications\ApplicationWithdrawnNotice;
+use Shagalni\Shared\Notifications\ApplicationWithdrawn as ApplicationWithdrawnNotification;
 
 class NotifyCompanyOwnerOfWithdrawal
 {
@@ -12,7 +12,7 @@ class NotifyCompanyOwnerOfWithdrawal
         $owner = $event->history->application?->company?->owner;
 
         if ($owner !== null) {
-            $owner->notify(new ApplicationWithdrawnNotice($event->history));
+            $owner->notify(new ApplicationWithdrawnNotification($event->history));
         }
     }
 }
