@@ -4,6 +4,7 @@ namespace Shagalni\Shared\Listeners;
 
 use Shagalni\Shared\Events\ApplicationWithdrawn;
 use Shagalni\Shared\Notifications\ApplicationWithdrawn as ApplicationWithdrawnNotification;
+use Throwable;
 
 class NotifyCompanyOwnerOfWithdrawal
 {
@@ -12,7 +13,11 @@ class NotifyCompanyOwnerOfWithdrawal
         $owner = $event->history->application?->company?->owner;
 
         if ($owner !== null) {
-            $owner->notify(new ApplicationWithdrawnNotification($event->history));
+            try {
+                $owner->notify(new ApplicationWithdrawnNotification($event->history));
+            } catch (Throwable $exception) {
+                report($exception);
+            }
         }
     }
 }

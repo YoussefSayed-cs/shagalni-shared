@@ -4,6 +4,7 @@ namespace Shagalni\Shared\Listeners;
 
 use Shagalni\Shared\Events\ApplicationSubmitted;
 use Shagalni\Shared\Notifications\NewApplicationSubmitted;
+use Throwable;
 
 class NotifyCompanyOwnerOfNewApplication
 {
@@ -12,7 +13,11 @@ class NotifyCompanyOwnerOfNewApplication
         $owner = $event->application->company?->owner;
 
         if ($owner !== null) {
-            $owner->notify(NewApplicationSubmitted::forApplication($event->application));
+            try {
+                $owner->notify(NewApplicationSubmitted::forApplication($event->application));
+            } catch (Throwable $exception) {
+                report($exception);
+            }
         }
     }
 }

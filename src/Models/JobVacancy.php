@@ -143,7 +143,7 @@ class JobVacancy extends Model
         $categoryId = $filters['job_category_id'] ?? null;
 
         if ($title !== '') {
-            $query->whereLike('title', "%{$title}%", false);
+            $query->whereRaw("LOWER(title) LIKE LOWER(?) ESCAPE '!'", [$this->escapedLikePattern($title)]);
         }
 
         if (is_string($categoryId) && $categoryId !== '') {
@@ -151,8 +151,13 @@ class JobVacancy extends Model
         }
 
         if ($location !== '') {
-            $query->whereLike('location', "%{$location}%", false);
+            $query->whereRaw("LOWER(location) LIKE LOWER(?) ESCAPE '!'", [$this->escapedLikePattern($location)]);
         }
+    }
+
+    private function escapedLikePattern(string $value): string
+    {
+        return '%'.strtr($value, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
     }
 
     /**
