@@ -105,7 +105,8 @@ class JobVacancy extends Model
         return $company !== null
             && $company->registration_status === RegistrationStatus::Approved
             && $owner !== null
-            && $owner->status === AccountStatus::Active;
+            && $owner->status === AccountStatus::Active
+            && $owner->deletion_requested_at === null;
     }
 
     /**
@@ -124,6 +125,7 @@ class JobVacancy extends Model
                 $company->where('registration_status', RegistrationStatus::Approved->value)
                     ->whereHas('owner', function (Builder $owner) {
                         $owner->where('status', AccountStatus::Active->value);
+                        $owner->whereNull('deletion_requested_at');
                     });
             });
     }
