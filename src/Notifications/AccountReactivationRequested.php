@@ -6,17 +6,14 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
-use Illuminate\Support\Facades\URL;
 
 class AccountReactivationRequested extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    private const REACTIVATION_LINK_HOURS = 24;
-
     public int $tries = 3;
 
-    public function __construct(public string $token) {}
+    public function __construct(public string $url) {}
 
     public function via(object $notifiable): array
     {
@@ -25,20 +22,11 @@ class AccountReactivationRequested extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        $url = URL::temporarySignedRoute(
-            'account-reactivation.confirm',
-            now()->addHours(self::REACTIVATION_LINK_HOURS),
-            [
-                'user' => $notifiable->getRouteKey(),
-                'token' => $this->token,
-            ]
-        );
-
         return (new MailMessage)
             ->subject('Reactivate your account')
             ->greeting('Hello '.$notifiable->full_name.',')
             ->line('We received a request to reactivate your account.')
-            ->action('Reactivate my account', $url)
+            ->action('Reactivate my account', $this->url)
             ->line('This link can be used once and expires in 24 hours.')
             ->line('If you did not request this, you can ignore this email.');
     }
